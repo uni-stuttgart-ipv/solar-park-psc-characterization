@@ -1,0 +1,79 @@
+# PSC Characterization - Stages 6-7 model & training hyperparameters (section 8)
+
+model:
+  in_channels: 4            # linearized, contrast-normalized RGB + valid_mask
+  base_channels: 32         # standard 4-level U-Net encoder-decoder
+  depth: 4
+  num_classes: 4            # unshaded, shadow, reflection, obstruction
+
+loss:
+  # "unshaded"/"reflection"/"obstruction" replace an earlier, less precise
+  # vocabulary (values/order unchanged).
+  class_names: [unshaded, shadow, reflection, obstruction]
+  # Class weights offset how rare each class is in the training pixels;
+  # reflection was raised after its synthetic footprint was shrunk to match
+  # the real hand-annotated set, which reduced its natural share of the loss.
+  class_weights: [1.0, 4.0, 8.0, 1.0]
+  # Loss-head weights are calibrated by comparing each head's raw loss
+  # magnitude at a real checkpoint and rebalancing so no head is drowned
+  # out. Re-verify against future checkpoints before trusting as final.
+  regression_weight: 23.0
+  classification_weight: 1.0
+  weak_label_weight: 0.2               # secondary supervision (section 6b)
+  # First-order estimate only, from a short smoke run; re-measure once a
+  # full training run with the degradation head exists.
+  degradation_weight: 4.0
+
+optim:
+  name: adamw
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  schedule: cosine
+  epochs: 100
+  batch_size: 16
+  early_stopping_patience: 10
+  mixed_precision: true       # torch.cuda.amp when CUDA is available, no-op on CPU
+  seed: 0
+  # Samples are composited on the fly, so the CPU feeds the GPU; parallel
+  # workers keep the GPU from idling. Capped to the available vCPU count.
+  num_workers: 8
+
+splits:
+  # Contiguous time-block split at module level, never random - consecutive
+  # frames are seconds to minutes apart and would otherwise leak across the
+  # split boundary. block_minutes is sized so each campaign yields enough
+  # blocks for a non-empty 70/15/15 split.
+  block_minutes: 10           # width of one contiguous time-block, per campaign
+  train_frac: 0.70
+  val_frac: 0.15
+  test_frac: 0.15
+  buffer_blocks: 1            # blocks dropped at each split boundary, prevents adjacency leakage
+  ood_campaigns: ["2025-11"]  # this entire campaign -> Test-OOD, unconditionally
+
+augment:
+  # Applied at train time only, distinct from label generation.
+  flip_prob: 0.5
+  rotate_max_deg: 8.0
+  brightness_jitter: 0.15
+  contrast_jitter: 0.15
+  gamma_jitter: 0.10
+  wb_jitter: 0.08
+  noise_std: 0.02
+  jpeg_quality_min: 40
+  jpeg_quality_max: 95
+  weak_label_frac: 0.2        # fraction of __getitem__ calls drawn from weak labels vs synthetic
+
+full_run:
+  # Per-epoch sampling budgets, not dataset sizes: a synthetic composite is
+  # freshly drawn each epoch from the clean modules in each split's own
+  # time-blocks, never across splits.
+  n_train_samples: 4000
+  n_val_samples: 600
+  n_weak_samples: 400        # real weak-labeled modules mixed in (see augment.weak_label_frac)
+
+smoke_test:
+  # Short CPU-only run to prove the training loop end-to-end, not a real
+  # training run - it produces a degenerate, unusable model. Use `train`.
+  epochs: 2
+  batch_size: 4
+  n_samples: 24

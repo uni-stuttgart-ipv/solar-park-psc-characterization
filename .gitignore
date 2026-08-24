@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# Environment / secrets
+.env
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Test cache
+.pytest_cache/
+
+# Generated pipeline output (regenerate by running the pipeline)
+/data/canonical/
+/data/synthetic/
+/results/

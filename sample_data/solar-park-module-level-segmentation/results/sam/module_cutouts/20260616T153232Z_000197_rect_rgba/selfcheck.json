@@ -1,0 +1,15 @@
+{
+  "stem": "20260616T153232Z_000197_rect_rgba",
+  "passed": true,
+  "low_confidence": false,
+  "n_expected": 12,
+  "n_found": 12,
+  "failures": [],
+  "checks": {
+    "count": true,
+    "unique_ids": true,
+    "not_box_mask": true,
+    "no_overlap": true,
+    "files_ok": true
+  }
+}

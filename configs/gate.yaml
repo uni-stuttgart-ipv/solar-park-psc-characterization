@@ -1,0 +1,36 @@
+# PSC Characterization - Stage 2 quality gate thresholds (section 4)
+#
+# area_px ratio and sam_score bands are calibrated against the real Module
+# Level Segmentation output: both distributions cluster tightly near 1.0
+# with a thin bad tail, so reject/review sit at 0.50/0.85 to catch the tail
+# without touching the healthy population.
+#
+# Laplacian sharpness bands are calibrated separately: PSC thin-film modules
+# are dark and low-texture, so raw variance runs much lower than a generic
+# default would assume. Saturation bands are uncalibrated placeholders -
+# real saturation is rare enough that they rarely trigger either way.
+
+frame:
+  require_input_ok: true
+  require_selfcheck_passed: true
+  sun_elevation_min_deg: 5.0        # below this: night/deep-twilight, no reliable irradiance signal
+  # Independent geometric-consistency check (array-agnostic - does not hard-code module count):
+  aspect_ratio_expected: 2.55       # module true aspect (matches module_type.yaml canonical W/H)
+  aspect_ratio_tolerance_frac: 0.60 # median module bbox w/h must be within +/- 60% of expected
+  area_iqr_over_median_max: 0.60    # (p75-p25)/median of area_px within-frame; nonsense grids blow this out
+  require_raw_rect_frame: true      # full rectified frame (section 1.1) must exist for the anchor (Stage 3)
+
+module:
+  mask_coverage_min_review: 0.50    # valid_mask / bbox area, below this -> reject
+  mask_coverage_min_accept: 0.70
+  area_ratio_reject_below: 0.50     # area_px / frame's own median area_px
+  area_ratio_review_below: 0.85
+  sam_score_reject_below: 0.50
+  sam_score_review_below: 0.85
+  warp_iou_reject_below: 0.75       # warped positive mask vs full canonical rect (Stage 1 section 3.6)
+  warp_iou_review_below: 0.90
+  border_touch_max_px: 2            # bbox touching the source frame edge beyond this -> truncated
+  laplacian_sharpness_reject_below: 0.5
+  laplacian_sharpness_review_below: 2.0
+  saturation_clipped_frac_max: 0.05 # fraction of pixels at DN 0 or 255 before -> reject
+  saturation_clipped_frac_review: 0.02

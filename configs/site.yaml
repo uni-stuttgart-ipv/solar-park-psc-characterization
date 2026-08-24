@@ -1,0 +1,24 @@
+# PSC Characterization - site & campaign configuration (section 2)
+
+latitude: 48.745              # Institut für Photovoltaik, Pfaffenwaldring 47, Stuttgart
+longitude: 9.106
+timezone: Europe/Berlin
+
+# Campaigns - the camera sits on a fixed tripod per capture session, so the
+# in-scene exposure anchor and the campaign+timestamp+panel_id primary key
+# both need to know which session a frame belongs to.
+#
+# date_range is [start, end] inclusive, UTC calendar dates of source_timestamp.
+# anchor_roi is [x0, y0, x1, y1] as a fraction of the full rectified frame.
+#
+# anchor_roi values below are visually confirmed against real frames, not
+# taken from tools/calibrate_anchor_roi.py's automated output - that tool's
+# recommendation disagreed with direct visual inspection at this sample size,
+# so it is kept for future use but not trusted as-is.
+campaigns:
+  - id: "2025-11"
+    date_range: ["2025-11-01", "2025-11-30"]
+    anchor_roi: [0.0, 0.0, 0.04, 1.0]
+  - id: "2026-06"
+    date_range: ["2026-06-01", "2026-06-30"]
+    anchor_roi: [0.90, 0.0, 1.0, 1.0]

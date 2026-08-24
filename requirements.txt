@@ -1,0 +1,36 @@
+# PSC Characterization - dependencies
+# Python >= 3.7 (tested on 3.7.9, matching solar-park-module-level-segmentation's .venv).
+#
+# VERSION PINNING STATUS
+# -- all deps   FLOOR only, copied forward from solar-park-module-level-segmentation/requirements.txt
+# -- astral     NEW for PSC Characterization - pure-Python solar position
+#               (sunrise/elevation), no numpy/heavy transitive deps; used by
+#               src/gate and src/photometry.
+#
+# No boto3: PSC Characterization is filesystem-local only (consumes
+# solar-park-module-level-segmentation's local results/ and raw/ folders
+# directly). No S3 stage exists in this pipeline.
+
+# -- Core scientific stack -----------------------------------------------------
+numpy>=1.24.0
+opencv-python-headless>=4.8.0
+pillow>=9.4.0
+scipy>=1.10.0
+matplotlib>=3.5.0     # Stage 7 training/validation loss-curve figures (src/eval/plots.py)
+
+# -- Solar position (Stage 2 day/night gate, Stage 3 sun-position binning) -----
+astral>=2.2
+
+# -- Utilities -----------------------------------------------------------------
+pyyaml>=6.0.0
+tqdm>=4.66.0
+pytest>=7.4.0
+
+# -- PyTorch - CPU floor (replace with matching CUDA build for GPU training) ---
+torch>=1.13.1
+torchvision>=0.14.1
+
+# -- Local-only tooling --------------------------------------------------------
+# src/eval/metrics.py reads a Roboflow COCO-style export (RLE segmentation),
+# same convention as solar-park-module-level-segmentation/training/evaluation/eval_sam_85gold.py.
+pycocotools>=2.0.7

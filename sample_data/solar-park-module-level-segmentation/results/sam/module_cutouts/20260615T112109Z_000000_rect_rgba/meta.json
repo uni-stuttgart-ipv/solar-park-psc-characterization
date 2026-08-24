@@ -1,0 +1,42 @@
+{
+  "image_stem": "20260615T112109Z_000000_rect_rgba",
+  "source_timestamp": "2026-06-15T11:21:09Z",
+  "processed_at": "2026-08-23T11:27:41Z",
+  "n_modules": 12,
+  "grid_rows": 6,
+  "grid_cols": 2,
+  "sam_checkpoint_sha256": "2647878d5dfa5098f2f8649825738a9345572bae2d4350a2468587ece47dd318",
+  "input_ok": true,
+  "low_confidence": false,
+  "config": {
+    "s3": {
+      "source_bucket": "",
+      "source_prefix": "outputs/",
+      "dest_bucket": "",
+      "dest_prefix": "psc_instance/"
+    },
+    "input_gate": {
+      "fg_min": 0.1,
+      "fg_max": 0.99,
+      "dominant_frac": 0.8
+    },
+    "grid_detect": {
+      "smooth_sigma": 3.0,
+      "peak_min_distance_frac": 0.05,
+      "period_confidence_min": 0.15
+    },
+    "sam": {
+      "model_cfg": "configs/sam2.1/sam2.1_hiera_l.yaml",
+      "checkpoint": "weights/sam2.1_hiera_large.pt",
+      "multimask": false,
+      "min_score": 0.7
+    },
+    "postprocess": {
+      "cutout_pad_px": 4
+    },
+    "selfcheck": {
+      "max_bbox_fill": 1.01,
+      "overlap_max": 0.1
+    }
+  }
+}

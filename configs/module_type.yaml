@@ -1,0 +1,16 @@
+# PSC Characterization - canonical module geometry (section 2)
+# Grid enters the pipeline only at aggregation (Stage 9), as a post-process
+# over the per-pixel shading map - not a model input.
+#
+# grid_rows/grid_cols reflect the confirmed P1/P2/P3 laser-scribe strip count
+# and are used only by Stage 3-4's per-strip photometric binning. Stage 8-9's
+# matrix output does not use them: the true sub-cell count is unconfirmed (92
+# counts scribe lines, not cells), so per-pixel resolution is reported instead
+# of an assumed cell count.
+
+canonical_width: 512          # px; aspect from measured module ~2.55:1 (512/200 = 2.56)
+canonical_height: 200
+grid_rows: 92                 # Stage 3-4 photometric binning only - see note above
+grid_cols: 1                  # Stage 3-4 photometric binning only - see note above
+subcell_orientation: parallel_long_edge
+physical_size_mm: [1200, 600] # 120cm x 60cm, per confirmed module dimensions
